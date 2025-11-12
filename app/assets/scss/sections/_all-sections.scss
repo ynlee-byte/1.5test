@@ -592,10 +592,11 @@
     flex-direction: column;
     justify-content: space-between;
     background-color: #141B22;
-    background-image: url("/border small.png");
-    background-size: 50% 50%;
-    background-repeat: no-repeat;
-    background-position: top left;
+    // background-image: url("/border small.png");
+    // background-size: 50% 50%;
+    // background-repeat: no-repeat;
+    // background-position: top left;
+    border: 1px solid #21E786;
 
     &:hover {
       transform: translateY(-8px);

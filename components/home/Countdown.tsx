@@ -65,7 +65,7 @@ const Countdown = () => {
             <div className="my-card-single card-purple">
               <div className="card-icon-wrapper">
                 <div className="card-icon-circle purple">
-                  <Image src="/iconChat.png" alt="Chat Icon" width={48} height={48} />
+                  <i className="ti ti-message-circle" style={{ fontSize: '48px' }}></i>
                 </div>
               </div>
               <div className="badge-group mt-16">
@@ -87,7 +87,7 @@ const Countdown = () => {
             <div className="my-card-single card-green highlight">
               <div className="card-icon-wrapper">
                 <div className="card-icon-circle green">
-                  <Image src="/bigiconScoop.png" alt="Scoop Icon" width={48} height={48} />
+                  <i className="ti ti-trophy" style={{ fontSize: '48px' }}></i>
                 </div>
               </div>
               <div className="badge-group mt-16">
@@ -109,7 +109,7 @@ const Countdown = () => {
             <div className="my-card-single card-pink">
               <div className="card-icon-wrapper">
                 <div className="card-icon-circle pink">
-                  <Image src="/iconHeart.png" alt="Heart Icon" width={48} height={48} />
+                  <i className="ti ti-heart" style={{ fontSize: '48px' }}></i>
                 </div>
               </div>
               <div className="badge-group mt-16">
