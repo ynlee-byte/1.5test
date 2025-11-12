@@ -11,7 +11,7 @@ async function convertToAvif() {
   for (const img of images) {
     try {
       const info = await sharp(img.input)
-        .avif({ quality: 70, effort: 6 })
+        .avif({ quality: 80, effort: 6 })
         .toFile(img.output);
 
       const inputSize = fs.statSync(img.input).size;
