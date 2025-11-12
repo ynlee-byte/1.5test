@@ -15,6 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preload" href="/optimized/17.webp" as="image" type="image/webp" />
+      </head>
       <body>
         <Progress />
         <Bootstrap>{children}</Bootstrap>
