@@ -109,6 +109,7 @@ const Banner = () => {
                   src={bannerThumb}
                   alt="Image"
                   priority
+                  placeholder="blur"
                   sizes="(max-width: 768px) 100vw, 60vw"
                 />
               </div>
@@ -166,6 +167,8 @@ const Banner = () => {
                         width={400}
                         height={500}
                         priority
+                        placeholder="blur"
+                        blurDataURL="data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA="
                         sizes="(max-width: 768px) 100vw, 400px"
                       />
                     </Link>
