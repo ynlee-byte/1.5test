@@ -14,11 +14,7 @@
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url("/optimized/17.webp"); /* fallback */
-    background-image: image-set(
-      url("/optimized/17.avif") type("image/avif"),
-      url("/optimized/17.webp") type("image/webp")
-    );
+    background-image: url("/optimized/17.webp");
   }
 
   .breadcrumb {

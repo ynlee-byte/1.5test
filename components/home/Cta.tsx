@@ -35,23 +35,12 @@ const Cta = () => {
                 zIndex: 1,
                 pointerEvents: 'none'
               }}>
-                <picture>
-                  <source srcSet="/optimized/10.avif" type="image/avif" />
-                  <source srcSet="/optimized/10.webp" type="image/webp" />
-                  <img
-                    src="/optimized/10.webp"
-                    alt="Background"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      opacity: 1,
-                      position: 'absolute',
-                      top: 0,
-                      left: 0
-                    }}
-                  />
-                </picture>
+                <Image
+                  src="/optimized/10.webp"
+                  alt="Background"
+                  fill
+                  style={{ objectFit: 'cover', opacity: 1 }}
+                />
               </div>
 
               <div className="row" style={{ position: 'relative', zIndex: 2 }}>
