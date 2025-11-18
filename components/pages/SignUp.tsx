@@ -1,216 +1,298 @@
 "use client";
-import coinbaseIcon from "@/public/images/authentication/coinbase.png";
-import discordIcon from "@/public/images/authentication/discord.png";
-import googleIcon from "@/public/images/authentication/google.png";
-import metaIcon from "@/public/images/authentication/meta.png";
-import metamaskIcon from "@/public/images/authentication/metamask.png";
-import phantomIcon from "@/public/images/authentication/phantom.png";
-import rainbowIcon from "@/public/images/authentication/rainbow.png";
-import steamIcon from "@/public/images/authentication/steam.png";
-import trustIcon from "@/public/images/authentication/trust.png";
-import twitchIcon from "@/public/images/authentication/twitch.png";
-import twitterIcon from "@/public/images/authentication/twitter.png";
-import walletConnectIcon from "@/public/images/authentication/wallet-connect.png";
-import walletIcon from "@/public/images/authentication/wallet.png";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
 const SignUpPage = () => {
-  const [walletModal, setWalletModal] = useState(false);
-  const [isEmailTab, setIsEmailTab] = useState(true);
   const [showPass, setShowPass] = useState(false);
   const [showPassConfirm, setShowPassConfirm] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [sentCode, setSentCode] = useState("");
+  const [isCodeSent, setIsCodeSent] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState("");
+
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const hasInvalidChars = /[^ㄱ-ㅎ가-힣]/.test(value);
+
+    // 한글만 허용하고 최대 10자로 제한
+    const koreanOnly = value.replace(/[^ㄱ-ㅎ가-힣]/g, "");
+
+    if (hasInvalidChars) {
+      setNameError("한글만 입력 가능합니다");
+    } else if (value.length > 10) {
+      setNameError("이름은 최대 10자까지 입력 가능합니다");
+    } else {
+      setNameError("");
+    }
+
+    if (koreanOnly.length <= 10) {
+      setName(koreanOnly);
+    }
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setEmail(value);
+
+    if (value && !validateEmail(value)) {
+      setEmailError("올바른 이메일 형식이 아닙니다");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  const formatPhoneNumber = (value: string) => {
+    const numbers = value.replace(/[^0-9]/g, "");
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 7) return `${numbers.slice(0, 3)}-${numbers.slice(3)}`;
+    return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7, 11)}`;
+  };
+
+  const handleSendCode = () => {
+    const numbers = phoneNumber.replace(/[^0-9]/g, "");
+    if (numbers.length < 10) {
+      alert("올바른 전화번호를 입력하세요");
+      return;
+    }
+    // 실제로는 서버에서 인증번호를 전송하지만, 여기서는 랜덤 6자리 숫자 생성
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    setSentCode(code);
+    setIsCodeSent(true);
+    alert(`인증번호가 전송되었습니다: ${code}`); // 실제로는 SMS로 전송
+  };
+
+  const handleVerifyCode = () => {
+    if (verificationCode === sentCode) {
+      setIsVerified(true);
+      alert("인증이 완료되었습니다!");
+    } else {
+      alert("인증번호가 일치하지 않습니다");
+    }
+  };
+
   return (
     <main className="nftg-content-two">
       {/* <!-- ==== authentication section start ==== --> */}
-      <section className="authentication pt-120 pb-120 fade-wrapper">
+      <section className="authentication pt-60 pb-120 fade-wrapper">
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-12">
-              <div className="authentication__wrapper text-center">
+              <div className="authentication__wrapper text-center" style={{ maxWidth: "100%" }}>
                 <div className="mb-55">
-                  <h2 className="title-lg fw-8 stroked-text transform-none title-animation">Hello Gamer</h2>
-                  <p className="text-xl mt-12 text-alter">Getting Started Is Easy.</p>
+                  <h2 className="title-lg fw-8 stroked-text transform-none title-animation">HELLO !</h2>
+                  <p className="text-xl mt-12 text-alter">클럽 가입을 환영합니다 !</p>
                 </div>
                 <div className="authentication__inner">
-                  {isEmailTab ? (
-                    <div className="oauth-tab">
-                      <div className="oauth-btns">
-                        <button aria-label="continue with google" title="continue with google" className="btn--tertiary">
-                          <Image src={googleIcon} alt="Google" width={24} height={24} />
-                          Google
+                  <div className="custom-tab">
+                    <form action="#" method="post" onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!isVerified) {
+                        alert("전화번호 인증을 완료해주세요");
+                        return;
+                      }
+                      if (!validateEmail(email)) {
+                        alert("올바른 이메일 형식을 입력해주세요");
+                        return;
+                      }
+                      // 회원가입 처리
+                      alert("회원가입이 완료되었습니다!");
+                    }}>
+                      <div className="input-single">
+                        <label htmlFor="userName">이름</label>
+                        <div className="ic-group">
+                          <input
+                            type="text"
+                            name="user-name"
+                            id="userName"
+                            placeholder="이름을 입력하세요"
+                            value={name}
+                            onChange={handleNameChange}
+                            required
+                            maxLength={10}
+                            style={nameError ? { borderColor: "#ff4444" } : {}}
+                          />
                           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                            <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
                           </svg>
-                        </button>
-                        <button aria-label="continue with discord" title="continue with discord" className="btn--tertiary">
-                          <Image src={discordIcon} alt="Discord" width={24} height={24} />
-                          Discord
-                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                          </svg>
-                        </button>
-                        <button aria-label="continue with facebook" title="continue with facebook" className="btn--tertiary">
-                          <Image src={metaIcon} alt="Facebook" width={24} height={24} />
-                          Facebook
-                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                          </svg>
-                        </button>
-                        <button aria-label="continue with twitter" title="continue with twitter" className="btn--tertiary">
-                          <Image src={twitterIcon} alt="Twitter" width={24} height={24} />
-                          Twitter
-                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                          </svg>
-                        </button>
-                        <button aria-label="continue with twitch" title="continue with twitch" className="btn--tertiary">
-                          <Image src={twitchIcon} alt="Twitch" width={24} height={24} />
-                          Twitch
-                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                          </svg>
-                        </button>
-                        <button aria-label="continue with steam" title="continue with steam" className="btn--tertiary">
-                          <Image src={steamIcon} alt="Steam" width={24} height={24} />
-                          Steam
-                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                            <path d="M0 0  L100 0  L100 70 L89 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="divider-wrapper">
-                        <hr />
-                        <span className="text-uppercase fw-5">OR</span>
-                        <hr />
-                      </div>
-                      <div className="wallet-authentication">
-                        <div className="btn-wrapper">
-                          <button onClick={() => setWalletModal(!walletModal)} className="btn--secondary open-wallet-modal" aria-label="Sign Up with wallet" title="Sign Up with wallet">
-                            <Image src={walletIcon} alt="Wallet" width={24} height={24} />
-                            Sign Up With Wallet
-                          </button>
+                          <i className="ti ti-user"></i>
                         </div>
-                        <div className={`wallet-modal ${walletModal && "wallet-modal-active"}`}>
-                          <div className="wallet-modal-intro">
-                            <h6 className="fw-4">Connect a Wallet</h6>
-                            <button className="close-wallet-modal" aria-label="close modal">
-                              <i className="ti ti-x"></i>
+                        {nameError && (
+                          <p className="text-start" style={{ fontSize: "14px", color: "#ff4444", marginTop: "8px" }}>
+                            {nameError}
+                          </p>
+                        )}
+                      </div>
+                      <div className="input-single">
+                        <label htmlFor="userPhone">전화번호</label>
+                        <div className="ic-group" style={{ position: "relative" }}>
+                          <input
+                            type="tel"
+                            name="user-phone"
+                            id="userPhone"
+                            placeholder="전화번호를 입력하세요"
+                            value={phoneNumber}
+                            onChange={(e) => setPhoneNumber(formatPhoneNumber(e.target.value))}
+                            disabled={isVerified}
+                            required
+                            maxLength={13}
+                          />
+                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
+                            <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                          </svg>
+                          <i className="ti ti-phone"></i>
+                          {!isVerified && (
+                            <button
+                              type="button"
+                              onClick={handleSendCode}
+                              style={{
+                                position: "absolute",
+                                right: "50px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                padding: "6px 12px",
+                                backgroundColor: "#45f882",
+                                color: "#000",
+                                border: "1px solid #45f882",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                                fontSize: "14px",
+                                fontWeight: "600",
+                                zIndex: 10,
+                                whiteSpace: "nowrap"
+                              }}
+                            >
+                              {isCodeSent ? "재전송" : "전송"}
+                            </button>
+                          )}
+                          {isVerified && (
+                            <span style={{
+                              position: "absolute",
+                              right: "15px",
+                              top: "50%",
+                              transform: "translateY(-50%)",
+                              color: "#45f882",
+                              fontSize: "14px",
+                              fontWeight: "500",
+                              zIndex: 10
+                            }}>
+                              ✓ 인증완료
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {isCodeSent && !isVerified && (
+                        <div className="input-single">
+                          <label htmlFor="verificationCode">인증번호</label>
+                          <div className="ic-group" style={{ position: "relative" }}>
+                            <input
+                              type="text"
+                              name="verification-code"
+                              id="verificationCode"
+                              placeholder="인증번호 6자리를 입력하세요"
+                              value={verificationCode}
+                              onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, ""))}
+                              maxLength={6}
+                            />
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
+                              <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                            </svg>
+                            <i className="ti ti-shield-check"></i>
+                            <button
+                              type="button"
+                              onClick={handleVerifyCode}
+                              style={{
+                                position: "absolute",
+                                right: "50px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                padding: "6px 12px",
+                                backgroundColor: "#45f882",
+                                color: "#000",
+                                border: "1px solid #45f882",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                                fontSize: "14px",
+                                fontWeight: "600",
+                                zIndex: 10,
+                                whiteSpace: "nowrap"
+                              }}
+                            >
+                              확인
                             </button>
                           </div>
-                          <div className="wallet-modal-body">
-                            <div className="wallet-modal-body-inner">
-                              <ul>
-                                <li>
-                                  <button aria-label="metamask" title="metamask">
-                                    <Image src={metamaskIcon} alt="metamask" width={24} height={24} />
-                                    MetaMask
-                                  </button>
-                                </li>
-                                <li>
-                                  <button aria-label="rainbow" title="rainbow">
-                                    <Image src={rainbowIcon} alt="rainbow" width={24} height={24} />
-                                    Rainbow
-                                  </button>
-                                </li>
-                                <li>
-                                  <button aria-label="wallet connect" title="wallet connect">
-                                    <Image src={walletConnectIcon} alt="wallet connect" width={24} height={24} />
-                                    WalletConnect
-                                  </button>
-                                </li>
-                                <li>
-                                  <button aria-label="phantom" title="phantom">
-                                    <Image src={phantomIcon} alt="phantom" width={24} height={24} />
-                                    Phantom
-                                  </button>
-                                </li>
-                                <li>
-                                  <button aria-label="trust wallet" title="trust wallet">
-                                    <Image src={trustIcon} alt="trust wallet" width={24} height={24} />
-                                    Trust Wallet
-                                  </button>
-                                </li>
-                                <li>
-                                  <button aria-label="coinbase wallet" title="coinbase wallet">
-                                    <Image src={coinbaseIcon} alt="coinbase wallet" width={24} height={24} />
-                                    Coinbase Wallet
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          </div>
+                        </div>
+                      )}
+                      <div className="input-single">
+                        <label htmlFor="userEmailc">아이디</label>
+                        <div className="ic-group">
+                          <input
+                            type="email"
+                            name="user-emailc"
+                            id="userEmailc"
+                            placeholder="이메일을 입력하세요"
+                            value={email}
+                            onChange={handleEmailChange}
+                            required
+                            style={emailError ? { borderColor: "#ff4444" } : {}}
+                          />
+                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
+                            <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                          </svg>
+                          <i className="ti ti-mail"></i>
+                        </div>
+                        {emailError ? (
+                          <p className="text-start" style={{ fontSize: "14px", color: "#ff4444", marginTop: "8px" }}>
+                            {emailError}
+                          </p>
+                        ) : (
+                          <p className="text-start" style={{ fontSize: "14px", color: "#ffffffb3", marginTop: "8px" }}>
+                            * 이메일이 아이디로 사용됩니다
+                          </p>
+                        )}
+                      </div>
+                      <div className="input-single">
+                        <label htmlFor="userPasswordc">비밀번호</label>
+                        <div className="ic-group pass">
+                          <i className="ti ti-key"></i>
+                          <i className={`ti  show-pass ${showPass ? "ti-eye" : "ti-eye-off"}`} onClick={() => setShowPass(!showPass)}></i>
+                          <input type={showPass ? "text" : "password"} name="user-Passwordc" id="userPasswordc" placeholder="비밀번호를 입력하세요" required />
+                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
+                            <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                          </svg>
                         </div>
                       </div>
-                      <div className="c-email mt-16">
-                        <button onClick={() => setIsEmailTab(!isEmailTab)} aria-label="continue with email" title="continue with email" className="change-action open-custom">
-                          Continue With Email <i className="ti ti-arrow-narrow-right"></i>
+                      <div className="input-single mb-0">
+                        <label htmlFor="userPasswordCon">비밀번호 확인</label>
+                        <div className="ic-group pass">
+                          <i className="ti ti-key"></i>
+                          <i className={`ti  show-pass ${showPassConfirm ? "ti-eye" : "ti-eye-off"}`} onClick={() => setShowPassConfirm(!showPassConfirm)}></i>
+                          <input type={showPassConfirm ? "text" : "password"} name="user-PasswordCon" id="userPasswordCon" placeholder="비밀번호를 다시 입력하세요" required />
+                          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
+                            <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="btn-wrapper mt-40">
+                        <button className="btn--secondary" aria-label="가입하기" title="가입하기">
+                          {" "}
+                          가입하기{" "}
                         </button>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="custom-tab">
-                      <form action="#" method="post">
-                        <div className="input-single">
-                          <label htmlFor="userName">Your Name</label>
-                          <div className="ic-group">
-                            <input type="text" name="user-name" id="userName" placeholder="Full Name" required />
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                              <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                            </svg>
-                            <i className="ti ti-user"></i>
-                          </div>
-                        </div>
-                        <div className="input-single">
-                          <label htmlFor="userEmailc">Your Email</label>
-                          <div className="ic-group">
-                            <input type="email" name="user-emailc" id="userEmailc" placeholder="Enter Email" required />
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                              <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                            </svg>
-                            <i className="ti ti-mail"></i>
-                          </div>
-                        </div>
-                        <div className="input-single">
-                          <label htmlFor="userPasswordc">Password</label>
-                          <div className="ic-group pass">
-                            <i className="ti ti-key"></i>
-                            <i className={`ti  show-pass ${showPass ? "ti-eye" : "ti-eye-off"}`} onClick={() => setShowPass(!showPass)}></i>
-                            <input type={showPass ? "text" : "password"} name="user-Passwordc" id="userPasswordc" placeholder="Enter Password" required />
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                              <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                            </svg>
-                          </div>
-                        </div>
-                        <div className="input-single mb-0">
-                          <label htmlFor="userPasswordCon">Confirm Password</label>
-                          <div className="ic-group pass">
-                            <i className="ti ti-key"></i>
-                            <i className={`ti  show-pass ${showPassConfirm ? "ti-eye" : "ti-eye-off"}`} onClick={() => setShowPassConfirm(!showPassConfirm)}></i>
-                            <input type={showPassConfirm ? "text" : "password"} name="user-PasswordCon" id="userPasswordCon" placeholder="Confirm Password" required />
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" preserveAspectRatio="none" className="cmn-shape">
-                              <path d="M0 0  L100 0  L100 75 L92 100 L0 100 Z" vectorEffect="non-scaling-stroke" />
-                            </svg>
-                          </div>
-                        </div>
-                        <div className="btn-wrapper mt-40">
-                          <button className="btn--secondary" aria-label="Create Account" title="Create Account">
-                            {" "}
-                            Create Account{" "}
-                          </button>
-                        </div>
-                      </form>
-                      <div className="c-email mt-16">
-                        <button onClick={() => setIsEmailTab(!isEmailTab)} aria-label="go back to social connections" title="go back to social connections" className="change-action go-back">
-                          <i className="ti ti-arrow-narrow-left"></i>Go Back
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                    </form>
+                  </div>
                   <div className="mt-60 h-a text-start">
                     <p>
-                      Have an account? <Link href="/sign-in">Sign In!</Link>
+                      이미 계정이 있으신가요? <Link href="/sign-in">로그인</Link>
                     </p>
                   </div>
                 </div>
